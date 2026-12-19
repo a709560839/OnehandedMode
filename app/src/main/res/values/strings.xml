@@ -7,7 +7,7 @@
     <string name="preset_scale">Presets</string>
     <string name="custom_scale">Custom</string>
     <string name="blur_wallpaper">Blurred wallpaper background</string>
-    <string name="blur_wallpaper_summary">Use the desktop wallpaper with AOSP blur in the area around the one-handed screen.</string>
+    <string name="blur_wallpaper_summary">Use the desktop wallpaper with AOSP blur in the area around the one-handed screen. When off, that area is solid black.</string>
     <string name="keep_navigation_gestures">Keep Home and Recents gestures</string>
     <string name="keep_navigation_gestures_summary">Swipe up to go Home or open Recents while keeping one-handed mode active. Turn off to swipe up to exit one-handed mode.</string>
     <string name="about">About</string>

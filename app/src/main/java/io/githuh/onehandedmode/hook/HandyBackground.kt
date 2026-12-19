@@ -22,8 +22,6 @@ internal class HandyBackground {
     private var bufferWidth = 0
     private var bufferHeight = 0
     private var blurredWallpaper = false
-    private var color = floatArrayOf(0f, 0f, 0f)
-    private var alpha = 1f
     private val colorLayer = SurfaceControl.Builder::class.java.getDeclaredMethod("setColorLayer")
     private val setColor = SurfaceControl.Transaction::class.java.getDeclaredMethod(
         "setColor", SurfaceControl::class.java, FloatArray::class.java,
@@ -34,7 +32,7 @@ internal class HandyBackground {
     private val show = SurfaceControl.Transaction::class.java.getDeclaredMethod("show", SurfaceControl::class.java)
     private val remove = SurfaceControl.Transaction::class.java.getDeclaredMethod("remove", SurfaceControl::class.java)
 
-    fun prepare(context: Context, screen: ScreenSpec, backgroundColor: Int, parent: SurfaceControl?, blur: Boolean) {
+    fun prepare(context: Context, screen: ScreenSpec, parent: SurfaceControl?, blur: Boolean) {
         width = screen.width
         height = screen.height
         blurredWallpaper = blur
@@ -50,16 +48,11 @@ internal class HandyBackground {
         }
         val layer = builder.build()
         surface = layer
-        if (blur) {
-            prepareWallpaper(context, layer)
-        } else {
-            color = floatArrayOf(Color.red(backgroundColor) / 255f,
-                Color.green(backgroundColor) / 255f, Color.blue(backgroundColor) / 255f)
-            alpha = Color.alpha(backgroundColor) / 255f
-        }
+        if (blur) prepareWallpaper(context, layer)
         pending = true
     }
 
+    @SuppressLint("MissingPermission")
     private fun prepareWallpaper(context: Context, layer: SurfaceControl) {
         val drawable = WallpaperManager.getInstance(context).drawable!!
         val scale = max(bufferWidth.toFloat() / drawable.intrinsicWidth,
@@ -89,6 +82,7 @@ internal class HandyBackground {
         }
     }
 
+    @SuppressLint("NewApi")
     fun apply(tx: SurfaceControl.Transaction) {
         if (!pending) return
         val layer = surface!!
@@ -96,8 +90,8 @@ internal class HandyBackground {
             tx.setScale(layer, width.toFloat() / bufferWidth, height.toFloat() / bufferHeight)
             crop.invoke(tx, layer, bufferWidth, bufferHeight)
         } else {
-            setColor.invoke(tx, layer, color)
-            tx.setAlpha(layer, alpha)
+            // Without the wallpaper, fill the surround with solid black rather than the theme color.
+            setColor.invoke(tx, layer, BLACK)
             crop.invoke(tx, layer, width, height)
         }
         tx.setLayer(layer, -1)
@@ -115,5 +109,10 @@ internal class HandyBackground {
         }
         surface = null
         pending = false
+    }
+
+    private companion object {
+        // RGB in SurfaceControl's 0..1 color space; opaque black.
+        val BLACK = floatArrayOf(0f, 0f, 0f)
     }
 }

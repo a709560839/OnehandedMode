@@ -12,7 +12,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.Matrix
 import android.graphics.Rect
@@ -78,6 +77,7 @@ internal class HandyRuntime(
         Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
         Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
     )
+    @SuppressLint("SoonBlockedPrivateApi", "BlockedPrivateApi")
     private val corner = SurfaceControl.Transaction::class.java.getDeclaredMethod(
         "setCornerRadius", SurfaceControl::class.java, Float::class.javaPrimitiveType,
     )
@@ -225,7 +225,20 @@ internal class HandyRuntime(
         controller.write("mOffSetFraction", 1f - scale)
         right = downX >= screen.width / 2f
         anchor = if (right) 1f else 0f
+        recolorSystemBackground()
         return true
+    }
+
+    /**
+     * Android 12 draws its own one-handed background panel above the module's layer, filling the
+     * surround with the theme color. Recolor it to match the module's background instead.
+     */
+    private fun recolorSystemBackground() {
+        if (Build.VERSION.SDK_INT >= 33 || blurWallpaper) return
+        runCatching {
+            controller.read("mBackgroundPanelOrganizer")?.write("mThemeColor", floatArrayOf(0f, 0f, 0f))
+            Log.i("OneHandedMode", "System one-handed background recolored")
+        }.onFailure { Log.w("OneHandedMode", "Cannot recolor system background", it) }
     }
 
     private fun canEnter(): Boolean = display.rotation == Surface.ROTATION_0 &&
@@ -325,7 +338,7 @@ internal class HandyRuntime(
     }
 
     private fun prepareBackground() {
-        background.prepare(context, screen, backgroundColor(), backgroundParent(), blurWallpaper)
+        background.prepare(context, screen, backgroundParent(), blurWallpaper)
     }
 
     private fun switchSide() {
@@ -403,6 +416,7 @@ internal class HandyRuntime(
             .putExtra(HandySettings.SCALE_CHANGE_TIME, saved.stamp.time))
     }
 
+    @SuppressLint("NewApi")
     private fun applyGeometry(vsync: Long? = null) {
         val offset = (screen.height * (1f - scale)).roundToInt().toFloat()
         val leashes = organizer.read("mDisplayAreaTokenMap") as Map<*, *>
@@ -426,16 +440,6 @@ internal class HandyRuntime(
         val intent = Intent("miui.action.handymode_change").putExtra("handymode", mode)
         if (mode == 0) intent.putExtra("handymodetime", SystemClock.elapsedRealtime() - entryTime)
         context.sendBroadcast(intent)
-    }
-
-    private fun backgroundColor(): Int {
-        return if (Build.VERSION.SDK_INT >= 33) {
-            controller.read("mTutorialHandler")!!.read("mBackgroundWindowManager")!!
-                .call("getThemeColorForBackground") as Int
-        } else {
-            val color = controller.read("mBackgroundPanelOrganizer")!!.read("mThemeColor") as FloatArray
-            Color.rgb((color[0] * 255).roundToInt(), (color[1] * 255).roundToInt(), (color[2] * 255).roundToInt())
-        }
     }
 
     fun onMotionEvent(event: MotionEvent) {
