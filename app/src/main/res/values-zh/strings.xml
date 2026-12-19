@@ -7,7 +7,7 @@
     <string name="preset_scale">预设比例</string>
     <string name="custom_scale">自定义比例</string>
     <string name="blur_wallpaper">壁纸模糊背景</string>
-    <string name="blur_wallpaper_summary">使用桌面壁纸作为单手模式背景，并添加 AOSP 模糊。</string>
+    <string name="blur_wallpaper_summary">使用桌面壁纸作为单手模式背景，并添加 AOSP 模糊。关闭后背景为纯黑。</string>
     <string name="keep_navigation_gestures">保留桌面与多任务手势</string>
     <string name="keep_navigation_gestures_summary">开启后，上滑返回桌面或进入多任务，单手模式保持开启。关闭后，上滑退出单手模式。</string>
     <string name="about">关于</string>

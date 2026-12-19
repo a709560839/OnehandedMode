@@ -8,3 +8,5 @@ dist/
 *.jks
 *.keystore
 gradle/wrapper/gradle-wrapper.jar
+/.idea/
+/gradle/

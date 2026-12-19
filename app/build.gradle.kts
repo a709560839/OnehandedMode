@@ -10,8 +10,8 @@ android {
         applicationId = "io.githuh.onehandedmode"
         minSdk = 31
         targetSdk = 37
-        versionCode = 34
-        versionName = "1.0.24"
+        versionCode = 35
+        versionName = "1.0.24-black"
     }
     buildFeatures {
         compose = true
